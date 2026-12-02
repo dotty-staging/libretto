@@ -79,7 +79,7 @@ class BinarySearchTree[DSL <: ScalaDSL, CLib <: CoreLib[DSL], SLib <: ScalaLib[D
             scalaLib.junctionVal[K]
         }
 
-      singletonSummary compose |*|.fst[V].lens
+      singletonSummary.compose(|*|.fst[V].lens)
     }
 
     def clear[K, V](f: V -⚬ Done): Singleton[K, V] -⚬ Done =
@@ -118,10 +118,10 @@ class BinarySearchTree[DSL <: ScalaDSL, CLib <: CoreLib[DSL], SLib <: ScalaLib[D
       |*|.fst[X |*| X].lens[Summary[K]]
 
     def minKey[K, X]: Getter[BranchF[K, X], Val[K]] =
-      summary andThen Summary.minKeyGetter
+      summary.andThen(Summary.minKeyGetter)
 
     def maxKey[K, X]: Getter[BranchF[K, X], Val[K]] =
-      summary andThen Summary.maxKeyGetter
+      summary.andThen(Summary.maxKeyGetter)
   }
 
   import BranchF.BranchF
@@ -169,7 +169,7 @@ class BinarySearchTree[DSL <: ScalaDSL, CLib <: CoreLib[DSL], SLib <: ScalaLib[D
       Branch[K, V] > injectBranch
 
     def summary[K, V]: Getter[NonEmptyTree[K, V], Summary[K]] =
-      Lens.rec[NonEmptyTreeF[K, V, *]] andThen (Singleton.summary[K, V] |+| Branch.summary[K, V])
+      Lens.rec[NonEmptyTreeF[K, V, *]].andThen(Singleton.summary[K, V] |+| Branch.summary[K, V])
 
     def minKey[K, V]: Getter[NonEmptyTree[K, V], Val[K]] =
       Lens

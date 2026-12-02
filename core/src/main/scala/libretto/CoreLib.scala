@@ -1041,14 +1041,14 @@ class CoreLib[DSL <: CoreDSL](val dsl: DSL) { lib =>
     def andThen[B](that: Getter[A, B]): Getter[S, B] =
       new Getter[S, B] {
         override def getL[C](next: Getter[B, C])(implicit C: Cosemigroup[C]): S -⚬ (C |*| S) =
-          self.getL(that andThen next)
+          self.getL(that.andThen(next))
 
         override def extendJunction(implicit B: Junction.Positive[B]): Junction.Positive[S] =
           self.extendJunction(that.extendJunction(B))
       }
 
     def compose[T](that: Getter[T, S]): Getter[T, A] =
-      that andThen this
+      that.andThen(this)
 
     def |+|[T](that: Getter[T, A]): Getter[S |+| T, A] =
       new Getter[S |+| T, A] {
@@ -1104,7 +1104,7 @@ class CoreLib[DSL <: CoreDSL](val dsl: DSL) { lib =>
       }
 
     def compose[T](that: Lens[T, S]): Lens[T, A] =
-      that andThen this
+      that.andThen(this)
 
     def |+|[T](that: Lens[T, A]): Lens[S |+| T, A] =
       new Lens[S |+| T, A] {
@@ -1947,7 +1947,7 @@ class CoreLib[DSL <: CoreDSL](val dsl: DSL) { lib =>
     pred: (K |*| K) -⚬ Bool,
   ): (A |*| B) -⚬ ((A |*| B) |+| (A |*| B)) = {
     val awaitL: (Done |*| (A |*| B)) -⚬ (A |*| B) =
-      (aKey compose |*|.fst[B].lens[A]).awaitFst
+      aKey.compose(|*|.fst[B].lens[A]).awaitFst
 
     id[A |*| B]
       .par(aKey.getL, bKey.getL)

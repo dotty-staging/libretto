@@ -219,16 +219,16 @@ class FreeScalaFutureRunner(
         case -⚬.ForkNeed() =>
           val p = Promise[Any]()
           val (n1, n2) = this.asInstanceOf[Frontier[Need |*| Need]].splitPair
-          n1 fulfillWith p.future
-          n2 fulfillWith p.future
+          n1.fulfillWith(p.future)
+          n2.fulfillWith(p.future)
           NeedAsync(p)
 
         case -⚬.NotifyNeedL() =>
           // (Pong |*| Need) -⚬ Need
           val (wn, n) = this.asInstanceOf[Frontier[Pong |*| Need]].splitPair
           val p = Promise[Any]()
-          wn fulfillPongWith p.future
-          n fulfillWith p.future
+          wn.fulfillPongWith(p.future)
+          n.fulfillWith(p.future)
           NeedAsync(p)
 
         case -⚬.JoinNeed() =>
@@ -279,15 +279,15 @@ class FreeScalaFutureRunner(
             case (n, c) =>
               Choice(
                 () => {
-                  n fulfillPongWith Future.successful(())
+                  n.fulfillPongWith(Future.successful(()))
                   Frontier.chooseL(c)
                 },
                 () => {
-                  n fulfillPongWith Future.successful(())
+                  n.fulfillPongWith(Future.successful(()))
                   Frontier.chooseR(c)
                 },
                 onError = { e =>
-                  n fulfillPongWith Future.failed(e)
+                  n.fulfillPongWith(Future.failed(e))
                   c.asChoice.onError(e)
                 },
               )                                                   .asInstanceOf[Frontier[B]]
@@ -372,13 +372,13 @@ class FreeScalaFutureRunner(
         case -⚬.RInvertSignal() =>
           // (Done |*| Need) -⚬ One
           val (d, n) = this.asInstanceOf[Frontier[Done |*| Need]].splitPair
-          n fulfillWith d.toFutureDone
+          n.fulfillWith(d.toFutureDone)
           One
 
         case -⚬.RInvertPingPong() =>
           // (Ping |*| Pong) -⚬ One
           val (d, n) = this.asInstanceOf[Frontier[Ping |*| Pong]].splitPair
-          n fulfillPongWith d.toFuturePing
+          n.fulfillPongWith(d.toFuturePing)
           One
 
         case -⚬.LInvertSignal() =>
@@ -589,7 +589,7 @@ class FreeScalaFutureRunner(
           // Need -⚬ Neg[X]
           type X
           val p = Promise[X]()
-          this fulfillWith p.future
+          this.fulfillWith(p.future)
           Prom(p)                                                 .asInstanceOf[Frontier[B]]
 
         case -⚬.NotifyVal() =>
@@ -608,7 +608,7 @@ class FreeScalaFutureRunner(
           // (Pong |*| Neg[X]) -⚬ Neg[X]
           type X
           val (n, x) = this.asInstanceOf[Frontier[Pong |*| Neg[X]]].splitPair
-          n fulfillPongWith x.future
+          n.fulfillPongWith(x.future)
           x                                                       .asInstanceOf[Frontier[B]]
 
         case f @ -⚬.JoinRTermini() =>
@@ -1041,7 +1041,7 @@ class FreeScalaFutureRunner(
             p.completeWith(f)
           case Deferred(fn) =>
             fn.onComplete {
-              case Success(n) => n fulfillWith f
+              case Success(n) => n.fulfillWith(f)
               case Failure(e) =>
                 e.printStackTrace(System.err)
                 f.onComplete {
@@ -1059,7 +1059,7 @@ class FreeScalaFutureRunner(
             p.completeWith(f)
           case Deferred(fn) =>
             fn.onComplete {
-              case Success(n) => n fulfillPongWith f
+              case Success(n) => n.fulfillPongWith(f)
               case Failure(e) =>
                 e.printStackTrace(System.err)
                 f.onComplete {
