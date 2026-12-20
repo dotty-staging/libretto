@@ -2,13 +2,13 @@ package libretto
 
 object InvertLib {
   def apply(
-    coreLib: CoreLib[_ <: InvertDSL],
+    coreLib: CoreLib[? <: InvertDSL],
   ): InvertLib[coreLib.type] =
     new InvertLib[coreLib.type](coreLib)
 }
 
 class InvertLib[
-  CoreLib <: libretto.CoreLib[_ <: InvertDSL],
+  CoreLib <: libretto.CoreLib[? <: InvertDSL],
 ](
   val coreLib: CoreLib,
 ) {
