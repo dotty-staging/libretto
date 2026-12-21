@@ -47,7 +47,7 @@ class FreeScalaFutureRunner(
     val resourceRegistry = new ResourceRegistry
     val fa = Frontier.DoneNow.extendBy(prg, resourceRegistry).toFutureValue
 
-    def closeResources(openResources: Seq[AcquiredResource[_]]): Future[Any] =
+    def closeResources(openResources: Seq[AcquiredResource[?]]): Future[Any] =
       Future.traverse(openResources) { r => Async.toFuture(r.releaseAsync(r.resource)) }
 
     fa.transformWith {
@@ -1239,7 +1239,7 @@ class FreeScalaFutureRunner(
     private var lastResId: Long =
       0L
 
-    private val resourceMap: mutable.Map[Long, AcquiredResource[_]] =
+    private val resourceMap: mutable.Map[Long, AcquiredResource[?]] =
       mutable.Map()
 
     def registerResource[R](resource: R, releaseAsync: R => Async[Unit]): RegisterResult =
@@ -1268,7 +1268,7 @@ class FreeScalaFutureRunner(
         }
       }
 
-    def close(): Seq[AcquiredResource[_]] =
+    def close(): Seq[AcquiredResource[?]] =
       synchronized {
         if (lastResId < 0L) {
           assert(resourceMap.isEmpty)
@@ -1297,7 +1297,7 @@ class FreeScalaFutureRunner(
 
     sealed trait UnregisterResult
     object UnregisterResult {
-      case class Unregistered(value: AcquiredResource[_]) extends UnregisterResult
+      case class Unregistered(value: AcquiredResource[?]) extends UnregisterResult
       case object NotFound extends UnregisterResult
       case object RegistryClosed extends UnregisterResult
     }
